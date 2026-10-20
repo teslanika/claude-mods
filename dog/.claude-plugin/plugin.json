@@ -1,0 +1,21 @@
+{
+  "name": "dog",
+  "version": "1.1.1",
+  "author": { "name": "Svetlana Dergacheva" },
+  "description": "A dog walks along the line above the prompt and says something funny every half minute.",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "phraseSeconds": {
+      "type": "number",
+      "title": "How often it talks, seconds",
+      "description": "Seconds between the dog's phrases. Default 30.",
+      "default": 30
+    },
+    "quiet": {
+      "type": "boolean",
+      "title": "Walk quietly",
+      "description": "The dog walks but says nothing.",
+      "default": false
+    }
+  }
+}

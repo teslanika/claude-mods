@@ -1,0 +1,17 @@
+{
+  "name": "session-helper",
+  "version": "1.0.0",
+  "author": {
+    "name": "Svetlana Dergacheva"
+  },
+  "description": "A band above the prompt: prompt-cache meter for the main thread with Warm up, Auto, Compact and Hide; Recap summarizes the work so far, BTW sends a correction to the agent alongside that recap. Based on session-pulse by Nikita Efimov.",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "ttlMinutes": {
+      "type": "number",
+      "title": "Cache TTL, minutes",
+      "description": "Prompt-cache lifetime: 5 for the standard TTL, 60 if the account has a 1-hour TTL (if unsure, leave 5)",
+      "default": 5
+    }
+  }
+}

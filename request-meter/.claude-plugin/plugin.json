@@ -1,0 +1,7 @@
+{
+  "name": "request-meter",
+  "version": "0.2.0",
+  "author": { "name": "Svetlana Dergacheva" },
+  "description": "Measures each request: duration, tool calls and how many characters those tools returned, plus tokens (input, cache read/write, output, subagents included) in the status line and a JSONL log; /meter shows session totals",
+  "types": "./types/index.d.ts"
+}

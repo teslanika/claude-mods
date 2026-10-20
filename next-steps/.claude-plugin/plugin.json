@@ -1,0 +1,27 @@
+{
+  "name": "next-steps",
+  "version": "2.0.0",
+  "author": { "name": "Svetlana Dergacheva" },
+  "description": "After a turn, shows up to three buttons with the likely next steps, in the language you write in; pressing one puts the step in the prompt box. Based on next-steps by Nikita Efimov.",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "enabled": {
+      "type": "boolean",
+      "title": "Next-step suggestions",
+      "description": "Show buttons with next steps after a turn",
+      "default": true
+    },
+    "minToolUses": {
+      "type": "number",
+      "title": "Minimum tool calls",
+      "description": "Suggestions appear only if the turn made at least this many tool calls",
+      "default": 1
+    },
+    "maxSteps": {
+      "type": "number",
+      "title": "Number of buttons",
+      "description": "How many next steps to suggest, 1 to 3",
+      "default": 3
+    }
+  }
+}

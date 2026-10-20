@@ -1,0 +1,30 @@
+{
+  "name": "sd-mods",
+  "description": "Claude Code mods by Svetlana Dergacheva: next-step buttons, a walking dog, a prompt-cache helper band and a per-request meter.",
+  "owner": {
+    "name": "Svetlana Dergacheva",
+    "email": "teslany@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "next-steps",
+      "source": "./next-steps",
+      "description": "After a turn, shows up to three buttons with the likely next steps, in the language you write in; pressing one puts the step in the prompt box."
+    },
+    {
+      "name": "dog",
+      "source": "./dog",
+      "description": "A dog walks along the line above the prompt, eats fruit, sometimes finds a bomb, and says something funny every half minute."
+    },
+    {
+      "name": "session-helper",
+      "source": "./session-helper",
+      "description": "Band above the prompt: prompt-cache meter with Warm up, Auto, Compact and Hide; Recap summarizes the work, BTW sends a correction alongside the recap."
+    },
+    {
+      "name": "request-meter",
+      "source": "./request-meter",
+      "description": "Measures each request: duration, tool calls and the characters they returned, plus tokens (subagents included) in the status line and a JSONL log; /meter shows session totals."
+    }
+  ]
+}
