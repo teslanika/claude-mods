@@ -2,6 +2,8 @@
 
 Four Claude Code mods, packaged as a plugin marketplace named `sd-mods`.
 
+Live demos of every mod: https://teslanika.github.io/claude-mods/
+
 | Mod | What it does |
 |-----|--------------|
 | [next-steps](next-steps/README.md) | After a turn, up to three buttons with the likely next steps; pressing one puts the step in the prompt box |
@@ -14,14 +16,12 @@ Four Claude Code mods, packaged as a plugin marketplace named `sd-mods`.
 Add the marketplace once, then install the mods you want:
 
 ```bash
-claude plugin marketplace add https://gitlab.constr.dev/sd/claude-mods.git
+claude plugin marketplace add https://github.com/teslanika/claude-mods.git
 claude plugin install next-steps@sd-mods --scope user
 claude plugin install dog@sd-mods --scope user
 claude plugin install session-helper@sd-mods --scope user
 claude plugin install request-meter@sd-mods --scope user
 ```
-
-If HTTPS asks for a password, use the SSH address instead: `git@gitlab.constr.dev:sd/claude-mods.git`.
 
 Restart Claude Code (or start a new session) to load them.
 
@@ -35,7 +35,7 @@ claude plugin update next-steps@sd-mods
 ## Try one without installing
 
 ```bash
-git clone https://gitlab.constr.dev/sd/claude-mods.git
+git clone https://github.com/teslanika/claude-mods.git
 claude --plugin-dir ./claude-mods/dog
 ```
 
@@ -48,3 +48,7 @@ claude plugin uninstall dog@sd-mods
 ## Develop
 
 Each mod has its own tests: `claude plugin test next-steps`. Check the manifests with `claude plugin validate .`.
+
+## Credits
+
+next-steps and session-helper are based on next-steps and session-pulse by Nikita Efimov. The demo page is in [docs/index.html](docs/index.html).

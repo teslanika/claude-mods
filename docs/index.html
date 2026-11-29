@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artefacts-authoring-version" content="1.2.0">
+<title>My Claude Code mods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --acv-color-glyph-primary: light-dark(#111, #fff);
+    --acv-color-glyph-secondary: light-dark(#6a6a6a, #bbb);
+    --acv-color-surface-primary: light-dark(#fff, #171717);
+    --acv-color-surface-secondary: light-dark(#f7f7f8, #212121);
+    --acv-color-border-primary: light-dark(#dddee1, #4b4b4b);
+    --acv-color-status-info-strong: light-dark(#3d73d8, #7498f8);
+    --acv-color-state-focus-primary: light-dark(#008ce3, #2577d3);
+
+    --navy: light-dark(#00204d, #9fb7ff);
+    --chip-bg: light-dark(#eef2fb, #262b38);
+
+    /* Terminal colours: the demos stay dark in both themes, like a real terminal. */
+    --term-bg: #15171c;
+    --term-bar: #22252c;
+    --term-fg: #e6e6e6;
+    --term-dim: #8b9099;
+    --term-line: #2e323a;
+    --t-blue: #4ea1ff;
+    --t-yellow: #e0a526;
+    --t-red: #e5534b;
+    --t-green: #3fb950;
+    --t-pink: #f778ba;
+    --t-orange: #d97757;
+
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--acv-color-surface-primary);
+    color: var(--acv-color-glyph-primary);
+    font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow-wrap: anywhere;
+  }
+  main { max-width: 72rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+  h1, h2, h3 { line-height: 1.2; font-family: var(--display); }
+  p { max-width: 70ch; }
+  a { color: var(--acv-color-status-info-strong); }
+  code, pre, kbd { font-family: var(--mono); font-size: 0.9em; }
+  :focus-visible { outline: 3px solid var(--acv-color-state-focus-primary); outline-offset: 3px; }
+  img, svg { max-width: 100%; height: auto; }
+  .scroll-x { max-width: 100%; overflow-x: auto; }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; padding: clamp(1.5rem, 5vw, 3.5rem) 0 1rem; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--acv-color-glyph-secondary);
+  }
+  .hero h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); margin: 0.4rem 0 1rem; letter-spacing: -0.02em; }
+  .hero h1 .grad {
+    background: linear-gradient(90deg, var(--t-orange), var(--t-pink) 45%, var(--t-blue));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .takeaway { font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: var(--acv-color-glyph-secondary); margin: 0 0 1.5rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0; list-style: none; }
+  .facts li {
+    font-family: var(--mono); font-size: 0.82rem; padding: 0.3rem 0.7rem; border-radius: 999px;
+    background: var(--chip-bg); color: var(--navy);
+  }
+
+  /* ---------- Index ---------- */
+  .index { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; margin: 2.5rem 0 1rem; padding: 0; list-style: none; }
+  .index a {
+    display: flex; gap: 0.8rem; align-items: center; text-decoration: none; color: inherit;
+    padding: 0.9rem 1rem; border: 1px solid var(--acv-color-border-primary); border-radius: 0.8rem;
+    background: var(--acv-color-surface-secondary); transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .index a:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .index .num { font-family: var(--mono); font-weight: 700; color: var(--accent); }
+  .index .glyph { font-size: 1.5rem; width: 2rem; text-align: center; }
+  .index strong { display: block; font-family: var(--display); }
+  .index small { color: var(--acv-color-glyph-secondary); }
+
+  /* ---------- Mod sections ---------- */
+  .mod {
+    margin-top: 2.5rem; padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--acv-color-border-primary); border-radius: 1rem;
+    background: var(--acv-color-surface-secondary);
+    border-top: 4px solid var(--accent);
+    scroll-margin-top: 1rem;
+  }
+  .mod-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; }
+  .mod-head .num { font-family: var(--mono); font-weight: 700; color: var(--accent); font-size: 1.1rem; }
+  .mod h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0; }
+  .mod h2 code { font-family: var(--mono); font-size: 0.85em; }
+  .mod .lede { font-size: 1.1rem; margin: 0.6rem 0 1rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+  .tags li {
+    font-size: 0.8rem; padding: 0.2rem 0.6rem; border-radius: 0.4rem;
+    border: 1px solid var(--acv-color-border-primary); background: var(--acv-color-surface-primary);
+  }
+  .tags li b { font-weight: 600; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  @media (max-width: 52rem) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  .cols ul { margin: 0; padding-left: 1.2rem; }
+  .cols li { margin-bottom: 0.4rem; }
+  details { border-top: 1px solid var(--acv-color-border-primary); margin-top: 1.25rem; padding-top: 0.9rem; }
+  summary { cursor: pointer; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--acv-color-border-primary); vertical-align: top; }
+  th { font-weight: 600; }
+
+  /* ---------- Terminal ---------- */
+  .term {
+    background: var(--term-bg); color: var(--term-fg); border-radius: 0.75rem; overflow: hidden;
+    font-family: var(--mono); font-size: 0.82rem; line-height: 1.55;
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+  .term-bar { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.8rem; background: var(--term-bar); }
+  .term-bar i { width: 0.7rem; height: 0.7rem; border-radius: 50%; display: inline-block; }
+  .term-bar i:nth-child(1) { background: #ff5f57; }
+  .term-bar i:nth-child(2) { background: #febc2e; }
+  .term-bar i:nth-child(3) { background: #28c840; }
+  .term-bar span { margin-left: 0.6rem; color: var(--term-dim); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .term-body { padding: 0.9rem 1rem 0.8rem; min-height: 13rem; display: flex; flex-direction: column; gap: 0.15rem; }
+  .term-body .grow { flex: 1; }
+  .t-dim { color: var(--term-dim); }
+  .t-user { background: #2a2d34; padding: 0.2rem 0.5rem; border-radius: 0.25rem; }
+  .t-user::before { content: "› "; color: var(--term-dim); }
+  .t-tool::before { content: "⏺ "; color: var(--t-green); }
+  .t-line { border-top: 1px solid var(--term-line); margin: 0.35rem 0 0.25rem; }
+  .t-prompt { display: flex; gap: 0.5rem; min-height: 1.4rem; }
+  .t-prompt::before { content: "❯"; color: var(--term-dim); }
+  .t-prompt .caret { display: inline-block; width: 0.55em; background: var(--term-fg); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .t-status { color: var(--term-dim); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-btn {
+    font: inherit; color: var(--term-fg); background: #2b2f37; border: 1px solid #3a3f49;
+    border-radius: 0.3rem; padding: 0.05rem 0.55rem; cursor: pointer;
+  }
+  .t-btn:hover { background: #343944; }
+  .t-btn.primary { background: #1f3a5f; border-color: #2f5a90; }
+  .t-btn.primary:hover { background: #26476f; }
+  .t-btn:focus-visible { outline: 2px solid var(--t-blue); outline-offset: 2px; }
+  .band { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; min-height: 1.6rem; }
+  .fade-in { animation: fadeIn 0.35s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .replay { margin-top: 0.6rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .replay button {
+    font: 600 0.85rem/1 system-ui, sans-serif; padding: 0.5rem 0.8rem; border-radius: 0.5rem; cursor: pointer;
+    border: 1px solid var(--acv-color-border-primary); background: var(--acv-color-surface-primary); color: var(--acv-color-glyph-primary);
+  }
+  .replay button:hover { border-color: var(--accent); }
+
+  /* Dog lawn */
+  .lawn { position: relative; height: 3.2rem; }
+  .lawn .sprite { position: absolute; bottom: 0.1rem; font-size: 1.15rem; transform: translateX(-50%); transition: left 0.9s linear; line-height: 1; }
+  .lawn .bubble {
+    position: absolute; bottom: 1.6rem; transform: translateX(-10%); white-space: nowrap; color: var(--term-dim);
+    font-size: 0.78rem; max-width: 95%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .lawn .bubble::before { content: "╭ "; }
+
+  /* Meter cells */
+  .cells { letter-spacing: 0.02em; }
+  .spark { letter-spacing: 0.05em; }
+
+  /* Blast radius pane */
+  .br-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0.8rem; flex: 1; }
+  @media (max-width: 40rem) { .br-wrap { grid-template-columns: minmax(0, 1fr); } }
+  .br-pane { border: 1px solid var(--t-yellow); border-radius: 0.3rem; padding: 0.5rem 0.7rem; }
+  .br-pane .title { color: var(--t-yellow); font-weight: 700; }
+  .br-pane .would { color: var(--t-pink); font-weight: 700; }
+  .br-pane .files { padding-left: 1.2rem; margin: 0.3rem 0; }
+  .br-pane .files div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Install */
+  .install { margin-top: 2.5rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--acv-color-border-primary); border-radius: 1rem; }
+  .install h2 { margin-top: 0; }
+  pre.cmd {
+    background: var(--term-bg); color: var(--term-fg); padding: 0.8rem 1rem; border-radius: 0.5rem; overflow-x: auto;
+    font-size: 0.82rem; line-height: 1.6; margin: 0.5rem 0 1rem;
+  }
+  pre.cmd .c { color: var(--term-dim); }
+  footer { margin: 3rem 0 1rem; color: var(--acv-color-glyph-secondary); font-size: 0.9rem; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <header class="hero">
+    <div class="eyebrow">Claude Code · terminal mods</div>
+    <h1>Six mods that make <span class="grad">Claude Code</span> feel alive</h1>
+    <p class="takeaway">These are the mods I run every day. They suggest your next prompt, keep the prompt cache warm, forecast the context window, hold risky shell commands until you say yes, show what each request cost, and put a dog on the prompt line. Every demo below is a live mock-up: press the buttons.</p>
+    <ul class="facts" aria-label="At a glance">
+      <li>6 mods</li>
+      <li>draw above the prompt, in a pane, in the status line</li>
+      <li>2 of them call Haiku</li>
+      <li>Claude Code 2.1.287+</li>
+    </ul>
+  </header>
+
+  <nav aria-label="The six mods">
+    <ul class="index">
+      <li style="--accent: var(--t-blue)"><a href="#next-steps"><span class="num">01</span><span class="glyph" aria-hidden="true">➜</span><span><strong>next-steps</strong><small>Your next prompt, one click away</small></span></a></li>
+      <li style="--accent: var(--t-orange)"><a href="#dog"><span class="num">02</span><span class="glyph" aria-hidden="true">🐕</span><span><strong>dog</strong><small>A dog walks the prompt line</small></span></a></li>
+      <li style="--accent: var(--t-green)"><a href="#session-helper"><span class="num">03</span><span class="glyph" aria-hidden="true">♨</span><span><strong>session-helper</strong><small>Prompt-cache meter and recap</small></span></a></li>
+      <li style="--accent: var(--t-yellow)"><a href="#token-weather"><span class="num">04</span><span class="glyph" aria-hidden="true">☂</span><span><strong>token-weather</strong><small>A forecast of your context window</small></span></a></li>
+      <li style="--accent: var(--t-red)"><a href="#blast-radius"><span class="num">05</span><span class="glyph" aria-hidden="true">⚠</span><span><strong>blast-radius</strong><small>See what a command will touch</small></span></a></li>
+      <li style="--accent: var(--t-pink)"><a href="#request-meter"><span class="num">06</span><span class="glyph" aria-hidden="true">▤</span><span><strong>request-meter</strong><small>What each request really cost</small></span></a></li>
+    </ul>
+  </nav>
+
+  <!-- 01 next-steps -->
+  <section class="mod" id="next-steps" style="--accent: var(--t-blue)" aria-labelledby="h-next">
+    <div class="mod-head"><span class="num">01</span><h2 id="h-next"><code>next-steps</code></h2></div>
+    <p class="lede">After each turn, up to three buttons offer the steps you are most likely to ask for next. A click puts the step in the prompt box, where you can edit it before you send it.</p>
+    <ul class="tags">
+      <li><b>Draws:</b> band above the prompt</li>
+      <li><b>Model:</b> Haiku, one small request per turn</li>
+      <li><b>Author:</b> Svetlana Dergacheva, based on next-steps by Nikita Efimov</li>
+    </ul>
+    <div class="cols">
+      <div>
+        <div class="term" role="group" aria-label="next-steps demo">
+          <div class="term-bar"><i></i><i></i><i></i><span>claude · ~/work/site</span></div>
+          <div class="term-body">
+            <div class="t-user">Fix the broken date filter on the reports page</div>
+            <div class="t-tool">Edit(src/reports/filter.ts)</div>
+            <div class="t-dim" id="ns-answer">The filter compared dates as strings. It now parses them first.</div>
+            <div class="grow"></div>
+            <div class="band" id="ns-band" aria-live="polite"></div>
+            <div class="t-line"></div>
+            <div class="t-prompt"><span id="ns-prompt"></span><span class="caret" aria-hidden="true"></span></div>
+          </div>
+        </div>
+        <div class="replay"><button type="button" id="ns-replay">Run another turn</button></div>
+      </div>
+      <div>
+        <ul>
+          <li>Haiku writes the steps from the dialogue text alone, in a separate request, so the main thread and its cache stay untouched.</li>
+          <li>Shows only after a turn that used at least one tool, and hides while Claude is working.</li>
+          <li>Returns nothing when the task is closed and there's no obvious next step.</li>
+          <li><kbd>×</kbd> dismisses the row. Starting a new prompt clears it too.</li>
+          <li>Shares the band: whatever other mods draw stays below its row.</li>
+        </ul>
+      </div>
+    </div>
+    <details>
+      <summary>Settings and notes</summary>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="next-steps settings">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>enabled</code></td><td>true</td><td>Show the buttons after a turn.</td></tr>
+            <tr><td><code>minToolUses</code></td><td>1</td><td>Show them only when the turn made at least this many tool calls.</td></tr>
+            <tr><td><code>maxSteps</code></td><td>3</td><td>How many buttons to show, 1 to 3.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Haiku writes each step as a short command, up to 40 characters, in the language you write in: an English conversation gets English buttons, a Russian one gets Russian buttons.</p>
+    </details>
+  </section>
+
+  <!-- 02 dog -->
+  <section class="mod" id="dog" style="--accent: var(--t-orange)" aria-labelledby="h-dog">
+    <div class="mod-head"><span class="num">02</span><h2 id="h-dog"><code>dog</code></h2></div>
+    <p class="lede">A dog walks along the line above the prompt, eats the fruit in its way and says something funny every half minute. One item in ten is a bomb.</p>
+    <ul class="tags">
+      <li><b>Draws:</b> band above the prompt</li>
+      <li><b>Model:</b> none</li>
+      <li><b>Author:</b> Svetlana Dergacheva</li>
+    </ul>
+    <div class="cols">
+      <div>
+        <div class="term" role="group" aria-label="dog demo">
+          <div class="term-bar"><i></i><i></i><i></i><span>claude · ~/work/site</span></div>
+          <div class="term-body">
+            <div class="t-user">Why is the build slow?</div>
+            <div class="t-dim">Checking the bundler config…</div>
+            <div class="grow"></div>
+            <div class="lawn" id="dog-lawn" aria-hidden="true"></div>
+            <div class="sr-only" id="dog-say" aria-live="polite"></div>
+            <div class="t-line"></div>
+            <div class="t-prompt"><span></span><span class="caret" aria-hidden="true"></span></div>
+          </div>
+        </div>
+        <div class="replay">
+          <button type="button" id="dog-talk">Make it talk</button>
+          <button type="button" id="dog-bomb">Drop a bomb ahead</button>
+        </div>
+      </div>
+      <div>
+        <ul>
+          <li>Walks right to left, because the 🐕 glyph faces left and a terminal can't mirror it.</li>
+          <li>Stops while it talks, so you can read the line, which stays up for 8 seconds.</li>
+          <li>A bomb turns it into 💥, then a 🕳 crater for 4 seconds, then it respawns on the right with one of ten "post-mortem" lines.</li>
+          <li>Gives the band up when Claude Code shows a survey.</li>
+        </ul>
+        <p class="t-quote"><em>"This function is too long even for a dachshund."</em></p>
+      </div>
+    </div>
+    <details>
+      <summary>Settings</summary>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="dog settings">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>phraseSeconds</code></td><td>30</td><td>Seconds between phrases (5 or more).</td></tr>
+            <tr><td><code>quiet</code></td><td>false</td><td>The dog walks but says nothing.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- 03 session-helper -->
+  <section class="mod" id="session-helper" style="--accent: var(--t-green)" aria-labelledby="h-sh">
+    <div class="mod-head"><span class="num">03</span><h2 id="h-sh"><code>session-helper</code></h2></div>
+    <p class="lede">One meter shows how long the main conversation's prompt cache has left. While it's warm, replies are faster and cheaper. Warm it up before it cools, or ask for a recap of where the work stands.</p>
+    <ul class="tags">
+      <li><b>Draws:</b> band above the prompt</li>
+      <li><b>Model:</b> Haiku for Recap; warm-ups use the session's model</li>
+      <li><b>Author:</b> Svetlana Dergacheva, based on session-pulse by Nikita Efimov</li>
+    </ul>
+    <div class="cols">
+      <div>
+        <div class="term" role="group" aria-label="session-helper demo">
+          <div class="term-bar"><i></i><i></i><i></i><span>claude · ~/work/site · 1-hour cache, sped up</span></div>
+          <div class="term-body">
+            <div class="t-user">Draft the release notes for 4.2</div>
+            <div class="t-dim">Done. Draft saved to notes/4.2.md.</div>
+            <div class="grow"></div>
+            <div id="sh-band" aria-live="polite"></div>
+            <div class="t-line"></div>
+            <div class="t-prompt"><span id="sh-prompt"></span><span class="caret" aria-hidden="true"></span></div>
+          </div>
+        </div>
+        <div class="replay"><button type="button" id="sh-cool">Skip ahead to 3 min left</button></div>
+      </div>
+      <div>
+        <ul>
+          <li><b>Meter:</b> 8 cells, blue above 15 minutes, yellow from 15 down to 5, red under 5, then "cold".</li>
+          <li><b>Auto:</b> keeps the cache warm for the number of hours you choose.</li>
+          <li><b>Warm up, Compact, Hide:</b> a second row a few minutes before the cache cools. It also says how many tokens the next turn would re-read.</li>
+          <li><b>Recap:</b> a one-off Haiku call says what the work was about, where it stopped and what comes next.</li>
+          <li><b>BTW:</b> puts "BTW, " in the prompt box. The agent gets your correction together with the recap, and first says what it changes in the plan.</li>
+        </ul>
+      </div>
+    </div>
+    <details>
+      <summary>Settings and what it costs</summary>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="session-helper settings">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>ttlMinutes</code></td><td>5</td><td>Cache lifetime. Set 60 if your account has the one-hour cache.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Warm up, Auto and Recap make real model requests and use up your limit. Compared with session-pulse, session-helper adds the BTW button and drops the 5-hour and weekly rate-limit meters.</p>
+    </details>
+  </section>
+
+  <!-- 04 token-weather -->
+  <section class="mod" id="token-weather" style="--accent: var(--t-yellow)" aria-labelledby="h-tw">
+    <div class="mod-head"><span class="num">04</span><h2 id="h-tw"><code>token-weather</code></h2></div>
+    <p class="lede">A live forecast of the context window: a weather icon, how full it is, a chart of the last turns and how much the last turn added. It answers "why did Claude forget that?" at a glance.</p>
+    <ul class="tags">
+      <li><b>Draws:</b> band above the prompt</li>
+      <li><b>Model:</b> none, and reading usage is free</li>
+      <li><b>Author:</b> Claude Code DevRel (claude-code-playground)</li>
+    </ul>
+    <div class="cols">
+      <div>
+        <div class="term" role="group" aria-label="token-weather demo">
+          <div class="term-bar"><i></i><i></i><i></i><span>claude · ~/work/api · 200k window</span></div>
+          <div class="term-body">
+            <div class="t-user" id="tw-ask">Read the auth module</div>
+            <div class="t-tool" id="tw-tool">Read(src/auth/session.ts)</div>
+            <div class="grow"></div>
+            <div class="band" id="tw-band" aria-live="polite"></div>
+            <div class="t-line"></div>
+            <div class="t-prompt"><span></span><span class="caret" aria-hidden="true"></span></div>
+          </div>
+        </div>
+        <div class="replay">
+          <button type="button" id="tw-turn">Run a turn</button>
+          <button type="button" id="tw-reset">Compact</button>
+        </div>
+      </div>
+      <div>
+        <div class="scroll-x" tabindex="0" role="region" aria-label="Forecast scale">
+          <table>
+            <thead><tr><th scope="col">Used</th><th scope="col">Forecast</th></tr></thead>
+            <tbody>
+              <tr><td>under 25%</td><td>☀ Clear</td></tr>
+              <tr><td>25–49%</td><td>☁ Cloudy</td></tr>
+              <tr><td>50–74%</td><td>☂ Showers</td></tr>
+              <tr><td>75–89%</td><td>☇ Storm</td></tr>
+              <tr><td>90% and up</td><td>↯ Compact soon</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The numbers are real: it reads <code>$.session.usage()</code>, the same figures the status line shows.</p>
+      </div>
+    </div>
+    <details>
+      <summary>Limitations</summary>
+      <ul>
+        <li>The percentage is of the full window. Claude Code's own notice counts toward the auto-compact point, so it reads higher.</li>
+        <li>It updates once per turn, and the chart bars are relative to the fullest turn shown.</li>
+        <li>On a 1M-token window, ordinary work stays ☀ for a long time. That's accurate.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 05 blast-radius -->
+  <section class="mod" id="blast-radius" style="--accent: var(--t-red)" aria-labelledby="h-br">
+    <div class="mod-head"><span class="num">05</span><h2 id="h-br"><code>blast-radius</code></h2></div>
+    <p class="lede">When Claude runs a risky shell command, the mod holds it, works out what it would change, and asks you: Proceed or Cancel. Claude sees the refusal and the reason.</p>
+    <ul class="tags">
+      <li><b>Draws:</b> side pane, or the band in a narrow terminal</li>
+      <li><b>Model:</b> none</li>
+      <li><b>Author:</b> Claude Code DevRel (claude-code-playground)</li>
+    </ul>
+    <div class="term" role="group" aria-label="blast-radius demo">
+      <div class="term-bar"><i></i><i></i><i></i><span>Blast Radius: rm -rf build is held</span></div>
+      <div class="term-body">
+        <div class="br-wrap">
+          <div>
+            <div class="t-user">Delete the build folder with rm -rf build</div>
+            <div class="t-dim" style="margin-top:.4rem">Checking build folder contents</div>
+            <div class="t-tool">$ rm -rf build</div>
+            <div id="br-result" aria-live="polite" style="margin-top:.4rem"></div>
+          </div>
+          <div class="br-pane" id="br-pane">
+            <div class="title">⚠ Blast Radius · rm -rf</div>
+            <div><span class="t-dim">Command&nbsp;&nbsp;</span><b>rm -rf build</b></div>
+            <div><span class="t-dim">Would&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="would">delete 9 files (1.1 MB)</span></div>
+            <div class="files">
+              <div>build/assets/logo.png</div><div>build/index.html</div><div>build/js/app.js.map</div>
+              <div>build/js/chunk-1.js</div><div>build/js/chunk-2.js</div><div class="t-dim">… 4 more</div>
+            </div>
+            <div class="band" style="margin-top:.4rem">
+              <button type="button" class="t-btn" id="br-go">1: Proceed</button>
+              <button type="button" class="t-btn primary" id="br-no">2: Cancel</button>
+              <span class="t-dim">Claude is waiting on your answer</span>
+            </div>
+          </div>
+        </div>
+        <div class="t-line"></div>
+        <div class="t-prompt"><span></span><span class="caret" aria-hidden="true"></span></div>
+      </div>
+    </div>
+    <div class="replay"><button type="button" id="br-reset">Hold it again</button></div>
+    <details>
+      <summary>What it holds and what it shows</summary>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Commands blast-radius holds">
+        <table>
+          <thead><tr><th scope="col">Command</th><th scope="col">What the pane shows</th></tr></thead>
+          <tbody>
+            <tr><td><code>rm -r</code>, <code>rm -f</code>, <code>rm -rf</code></td><td>The files it would delete, with count and size. Globs and <code>~</code> expanded.</td></tr>
+            <tr><td><code>git reset --hard</code></td><td>Files with uncommitted changes, and the diff stat.</td></tr>
+            <tr><td><code>git checkout -- .</code>, <code>git restore .</code></td><td>Files with unstaged changes.</td></tr>
+            <tr><td><code>git clean</code></td><td>Untracked paths, from <code>git clean -n</code> with the same flags.</td></tr>
+            <tr><td><code>git push --force</code></td><td>Remote commits your HEAD doesn't have, which the push would drop.</td></tr>
+            <tr><td><code>migrate</code> (Django, Rails, Alembic, Prisma)</td><td>Pending migrations, from the tool's own status command.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>Cancel has the focus, so Enter refuses. Press <kbd>1</kbd> or <kbd>2</kbd>, or click.</li>
+        <li>No answer in 10 minutes, or Esc, refuses the command.</li>
+        <li>It reads the command text and follows <code>cd</code>, <code>pushd</code> and <code>git -C</code>. It doesn't catch <code>bash -c</code>, <code>xargs rm</code>, <code>find -delete</code> or scripts.</li>
+        <li>It's a safety net, not a permission system. Use permission rules for a hard block.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 06 request-meter -->
+  <section class="mod" id="request-meter" style="--accent: var(--t-pink)" aria-labelledby="h-rm">
+    <div class="mod-head"><span class="num">06</span><h2 id="h-rm"><code>request-meter</code></h2></div>
+    <p class="lede">Measures every request: how long it took, how many tool calls it made and how many characters they returned, and the tokens it used, subagents included. It shows them in the status line and writes them to a log.</p>
+    <ul class="tags">
+      <li><b>Draws:</b> status line, plus <code>/meter</code></li>
+      <li><b>Model:</b> none</li>
+      <li><b>Author:</b> Svetlana Dergacheva</li>
+    </ul>
+    <div class="cols">
+      <div>
+        <div class="term" role="group" aria-label="request-meter demo">
+          <div class="term-bar"><i></i><i></i><i></i><span>claude · ~/work/site</span></div>
+          <div class="term-body">
+            <div class="t-user">/meter</div>
+            <div id="rm-meter" class="t-dim" aria-live="polite"></div>
+            <div class="grow"></div>
+            <div class="t-line"></div>
+            <div class="t-prompt"><span></span><span class="caret" aria-hidden="true"></span></div>
+            <div class="t-status" id="rm-status"></div>
+          </div>
+        </div>
+        <div class="replay"><button type="button" id="rm-turn">Send a request</button></div>
+      </div>
+      <div>
+        <ul>
+          <li><b>Status line, after every request:</b> number, duration, tools and characters, input, cache read and write, output, model.</li>
+          <li><b>Subagents included:</b> their turns are added to the request that started them.</li>
+          <li><b>Opened vs seen:</b> counts each tool's full output, even when Claude Code saves a large result to disk and the model reads only part of it.</li>
+          <li><b>Log:</b> one JSON line per request in <code>~/.claude/request-meter/&lt;day&gt;-&lt;session&gt;.jsonl</code>, with the prompt's first 120 characters.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notes -->
+  <section class="install" aria-labelledby="h-notes">
+    <h2 id="h-notes">Good to know before you install</h2>
+    <ul>
+      <li><b>The band above the prompt is shared.</b> Five of these mods draw there. next-steps keeps other mods' rows below its own, but token-weather notes that a band mod can compete with others. In a narrow terminal, blast-radius moves its Proceed and Cancel buttons into the band, where another mod can hide them. Use a wide terminal, about 144 columns, when you rely on it.</li>
+      <li><b>Two mods spend tokens.</b> next-steps sends one small Haiku request per turn. session-helper's Warm up, Auto and Recap make real requests. The others call no model.</li>
+      <li><b>Terminal only.</b> The band and the pane are drawn on the terminal surface.</li>
+    </ul>
+  </section>
+
+  <section class="install" aria-labelledby="h-install">
+    <h2 id="h-install">Install</h2>
+    <p>token-weather and blast-radius come from the public <code>claude-code-playground</code> repository:</p>
+    <pre class="cmd" tabindex="0" aria-label="Install token-weather and blast-radius"><span class="c"># clone the playground and add its mods folder as a marketplace</span>
+git clone https://github.com/anthropics/claude-code-playground.git
+cd claude-code-playground/claude-code/mods
+claude plugin marketplace add ./
+claude plugin install token-weather@claude-code-playground-mods --scope user
+claude plugin install blast-radius@claude-code-playground-mods --scope user</pre>
+    <p>next-steps, dog, session-helper and request-meter are in my marketplace <code>sd-mods</code>, a public GitHub repository: <a href="https://github.com/teslanika/claude-mods"><code>github.com/teslanika/claude-mods</code></a>. Add it once, then install what you want:</p>
+    <pre class="cmd" tabindex="0" aria-label="Install next-steps, dog, session-helper and request-meter"><span class="c"># add the marketplace straight from GitHub, no download needed</span>
+claude plugin marketplace add https://github.com/teslanika/claude-mods.git
+claude plugin install next-steps@sd-mods --scope user
+claude plugin install dog@sd-mods --scope user
+claude plugin install session-helper@sd-mods --scope user
+claude plugin install request-meter@sd-mods --scope user</pre>
+    <p>Start a new session to load the mods.</p>
+    <p>To get later changes: <code>claude plugin marketplace update sd-mods</code>, then <code>claude plugin update next-steps@sd-mods</code> for each mod.</p>
+    <p>To try one for a single session without installing it, clone the repository and run <code>claude --plugin-dir ./claude-mods/dog</code>.</p>
+  </section>
+
+  <footer>
+    Svetlana Dergacheva, Lead Product Manager, Mobile. The demos are mock-ups that copy each mod's layout and wording; the real mods draw in the terminal.
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+
+  /* ---------- 01 next-steps ---------- */
+  (function () {
+    var sets = [
+      { answer: "The filter compared dates as strings. It now parses them first.", steps: ["Run the tests", "Show the diff", "Commit the fix"] },
+      { answer: "All 48 tests pass, including two new ones for the filter.", steps: ["Commit the fix", "Check it on mobile", "Open a merge request"] },
+      { answer: "Committed as \"Fix date comparison in reports filter\".", steps: ["Push the branch", "Open a merge request"] }
+    ];
+    var i = 0;
+    var band = $("ns-band"), prompt = $("ns-prompt"), answer = $("ns-answer");
+    function show() {
+      var s = sets[i % sets.length];
+      answer.textContent = s.answer;
+      band.textContent = "";
+      var label = el("span", "t-dim", "next");
+      label.style.minWidth = "3.5rem";
+      band.appendChild(label);
+      s.steps.forEach(function (step) {
+        var b = el("button", "t-btn fade-in", step);
+        b.type = "button";
+        b.addEventListener("click", function () {
+          prompt.textContent = prompt.textContent ? prompt.textContent + " " + step : step;
+          band.textContent = "";
+        });
+        band.appendChild(b);
+      });
+      var x = el("button", "t-btn fade-in", "×");
+      x.type = "button";
+      x.setAttribute("aria-label", "Dismiss suggestions");
+      x.addEventListener("click", function () { band.textContent = ""; });
+      band.appendChild(x);
+    }
+    function nextTurn() {
+      i += 1;
+      prompt.textContent = "";
+      band.textContent = "";
+      answer.textContent = "✻ Working…";
+      setTimeout(show, reduce ? 0 : 900);
+    }
+    $("ns-replay").addEventListener("click", nextTurn);
+    show();
+  })();
+
+  /* ---------- 02 dog ---------- */
+  (function () {
+    var lawn = $("dog-lawn"), say = $("dog-say");
+    var FRUITS = ["🍎", "🍐", "🍌", "🍒", "🍓", "🍇", "🍑", "🥝"];
+    var PHRASES = [
+      "Walk? Walk!", "I sniffed out a bug on line three.", "This code smells like a refactor.",
+      "A cat was here. I checked.", "Commit first, then the ball.", "Can I lie down on the space bar?",
+      "If I were you, I would save the context.", "Digging... digging... found a TODO from last year.",
+      "Who is a good agent? I am a good agent.", "This function is too long even for a dachshund.",
+      "Sniffed prod. Did not like it.", "Tests are green, so it is nap time.",
+      "Fetched a stick. It turned out to be legacy.", "I do not bark, I validate.",
+      "Friday. Deploy. Pick one.", "Pet me and I will close the ticket.",
+      "Is it just me, or are we in an infinite loop?"
+    ];
+    var BOOMS = [
+      "That was not a pear.", "I checked. It explodes.", "This is why we write tests.",
+      "I ate prod. Prod ate me.", "My nose let me down. It happens.", "Who put a bomb in the fruit bowl?",
+      "Rolling back to the previous version.", "Deployed on a Friday.",
+      "Will not do that again. Probably.", "Well, at least it was fast."
+    ];
+    var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    var STEP = 0.03, SAY_MS = 5000, BOOM_MS = 3000, PHRASE_EVERY = 9000;
+    var d = { pos: 0, items: [], boomAt: 0, saying: "", saidAt: 0, lastPhraseAt: 0 };
+
+    function spawn(from) {
+      var items = [];
+      for (var k = 0; k < 3; k++) {
+        var span = (1 - from) / 3;
+        var at = from + span * (k + 0.15 + Math.random() * 0.7);
+        if (at >= 1) continue;
+        var bomb = Math.random() < 0.1;
+        items.push({ at: at, bomb: bomb, glyph: bomb ? "💣" : pick(FRUITS) });
+      }
+      return items;
+    }
+    d.items = spawn(0);
+
+    // pos 0 is the right edge, 1 the left: the route follows the glyph's nose.
+    var leftOf = function (p) { return (4 + (1 - p) * 92) + "%"; };
+
+    function draw(now) {
+      lawn.textContent = "";
+      d.items.forEach(function (it) {
+        var s = el("span", "sprite", it.glyph);
+        s.style.left = leftOf(it.at);
+        s.style.transition = "none";
+        lawn.appendChild(s);
+      });
+      var exploded = d.boomAt > 0;
+      var dog = el("span", "sprite", exploded ? (now - d.boomAt < 900 ? "💥" : "🕳") : "🐕");
+      dog.style.left = leftOf(d.pos);
+      dog.style.transition = "none";
+      lawn.appendChild(dog);
+      if (d.saying && now - d.saidAt < SAY_MS) {
+        var b = el("span", "bubble", d.saying);
+        b.style.left = "min(" + leftOf(d.pos) + ", 55%)";
+        lawn.appendChild(b);
+      }
+    }
+
+    function talk(now, text) {
+      d.saying = text; d.saidAt = now; d.lastPhraseAt = now;
+      say.textContent = "The dog says: " + text;
+    }
+
+    function tick() {
+      var now = Date.now();
+      if (d.boomAt > 0) {
+        if (now - d.boomAt >= BOOM_MS) {
+          d.boomAt = 0; d.pos = 0; d.items = spawn(0);
+          talk(now, pick(BOOMS));
+        }
+        draw(now); return;
+      }
+      var speaking = d.saying && now - d.saidAt < SAY_MS;
+      if (!speaking) {
+        var next = d.pos + STEP;
+        if (next >= 1) { next = 0; d.items = spawn(0); }
+        var hit = null;
+        d.items.forEach(function (it) { if (!hit && it.at > d.pos && it.at <= next) hit = it; });
+        if (hit) d.items = d.items.filter(function (it) { return it !== hit; });
+        d.pos = next;
+        if (hit && hit.bomb) { d.boomAt = now; d.saying = ""; say.textContent = "Boom."; draw(now); return; }
+        if (d.items.length === 0) d.items = spawn(d.pos);
+        if (now - d.lastPhraseAt >= PHRASE_EVERY) talk(now, pick(PHRASES));
+      }
+      draw(now);
+    }
+
+    $("dog-talk").addEventListener("click", function () { talk(Date.now(), pick(PHRASES)); draw(Date.now()); });
+    $("dog-bomb").addEventListener("click", function () {
+      if (d.boomAt > 0) return;
+      var at = Math.min(0.99, d.pos + 0.08);
+      d.saying = "";
+      d.items = d.items.filter(function (it) { return it.at <= d.pos || it.at > at + 0.02; });
+      d.items.push({ at: at, bomb: true, glyph: "💣" });
+      draw(Date.now());
+    });
+
+    d.lastPhraseAt = Date.now() - PHRASE_EVERY + 1500;
+    draw(Date.now());
+    if (!reduce) setInterval(tick, 260);
+  })();
+
+  /* ---------- 03 session-helper ---------- */
+  (function () {
+    var TTL = 60, CELLS = 8, WARN = 5;
+    var band = $("sh-band"), prompt = $("sh-prompt");
+    var s = { left: 42, auto: false, recap: null, toast: "", toastAt: 0, busy: "" };
+
+    function colour(left) { return left <= 0 || left < 5 ? "var(--t-red)" : left <= 15 ? "var(--t-yellow)" : "var(--t-blue)"; }
+    function btn(label, primary, fn, aria) {
+      var b = el("button", "t-btn" + (primary ? " primary" : ""), label);
+      b.type = "button";
+      if (aria) b.setAttribute("aria-label", aria);
+      b.addEventListener("click", fn);
+      return b;
+    }
+    function draw() {
+      band.textContent = "";
+      var row = el("div", "band");
+      row.appendChild(el("span", "t-dim", "cache"));
+      var filled = s.left <= 0 ? 0 : Math.max(1, Math.round((s.left / TTL) * CELLS));
+      var cells = el("span", "cells");
+      var on = el("span", "", "█".repeat(filled)); on.style.color = colour(s.left);
+      var off = el("span", "", "░".repeat(CELLS - filled)); off.style.color = "#444a55";
+      cells.appendChild(on); cells.appendChild(off);
+      row.appendChild(cells);
+      var t = el("span", "", s.busy === "warm" ? "warming..." : s.left <= 0 ? "cold" : s.left + " min");
+      t.style.color = s.busy ? "var(--term-fg)" : colour(s.left);
+      row.appendChild(t);
+      if (s.auto) {
+        row.appendChild(el("span", "t-dim", "auto"));
+        var u = el("b", "", "2 h"); row.appendChild(u);
+        row.appendChild(btn("Turn off", false, function () { s.auto = false; draw(); }));
+      } else {
+        row.appendChild(btn("Auto", false, function () { s.auto = true; flash("Auto warm-up on for 2 h"); }));
+      }
+      row.appendChild(btn("Recap", true, recap));
+      band.appendChild(row);
+
+      if (!s.busy && s.left > 0 && s.left <= WARN) {
+        var w = el("div", "band fade-in");
+        w.appendChild(el("span", "t-dim", "cache"));
+        w.appendChild(el("span", "", "cools in"));
+        w.appendChild(el("b", "", String(s.left)));
+        w.appendChild(el("span", "", "min"));
+        w.appendChild(el("span", "t-dim", "next turn re-reads"));
+        w.appendChild(el("b", "", "~84K"));
+        w.appendChild(el("span", "t-dim", "tokens"));
+        w.appendChild(btn("Warm up", false, warm));
+        w.appendChild(btn("Compact", false, function () { flash("Compacting context..."); s.left = TTL; draw(); }));
+        w.appendChild(btn("Hide", false, function () { s.hidden = true; w.remove(); }));
+        if (!s.hidden) band.appendChild(w);
+      }
+      if (s.recap) {
+        var r = el("div", "band fade-in");
+        r.appendChild(el("span", "t-dim", "recap"));
+        r.appendChild(el("span", "", s.recap));
+        r.appendChild(btn("BTW", true, function () { prompt.textContent = "BTW, "; }));
+        r.appendChild(btn("Hide", false, function () { s.recap = null; draw(); }, "Hide recap"));
+        band.appendChild(r);
+      }
+      if (s.toast && Date.now() - s.toastAt < 2600) {
+        var toast = el("div", "fade-in", "✓ " + s.toast);
+        toast.style.color = "var(--t-green)";
+        band.appendChild(toast);
+      }
+    }
+    function flash(text) { s.toast = text; s.toastAt = Date.now(); draw(); }
+    function warm() {
+      s.busy = "warm"; draw();
+      setTimeout(function () { s.busy = ""; s.left = TTL; s.hidden = false; flash("Cache extended, 84K tokens read from cache"); }, reduce ? 0 : 900);
+    }
+    function recap() {
+      s.recap = "recapping...";
+      draw();
+      setTimeout(function () {
+        s.recap = "Drafted the 4.2 release notes in notes/4.2.md. Next: check the API section with the backend team.";
+        draw();
+      }, reduce ? 0 : 1100);
+    }
+    $("sh-cool").addEventListener("click", function () { s.busy = ""; s.hidden = false; s.left = 3; draw(); });
+    draw();
+    if (!reduce) setInterval(function () {
+      if (s.busy) return;
+      if (s.auto && s.left <= 30) { warm(); return; }
+      if (s.left > 0) s.left -= 1;
+      draw();
+    }, 1200);
+  })();
+
+  /* ---------- 04 token-weather ---------- */
+  (function () {
+    var WINDOW = 200000;
+    var band = $("tw-band"), ask = $("tw-ask"), tool = $("tw-tool");
+    var steps = [
+      { ask: "Read the auth module", tool: "Read(src/auth/session.ts)", add: 36200 },
+      { ask: "Now read the four middleware files", tool: "Read(src/middleware/*.ts)", add: 98300 },
+      { ask: "And the token store", tool: "Read(src/auth/store.ts)", add: 27800 },
+      { ask: "Compare all of them with the RFC", tool: "Read(docs/rfc-6749.md)", add: 21400 }
+    ];
+    var hist = [], tokens = 0, step = -1;
+    var BARS = "▁▂▃▄▅▆▇█";
+    function forecast(p) {
+      if (p >= 90) return ["↯", "Compact soon", "var(--t-red)"];
+      if (p >= 75) return ["☇", "Storm", "var(--t-orange)"];
+      if (p >= 50) return ["☂", "Showers", "var(--t-blue)"];
+      if (p >= 25) return ["☁", "Cloudy", "var(--term-fg)"];
+      return ["☀", "Clear", "var(--t-yellow)"];
+    }
+    var k = function (n) { return (n / 1000).toFixed(1) + "k"; };
+    function draw(last) {
+      var p = Math.round((tokens / WINDOW) * 100);
+      var f = forecast(p);
+      band.textContent = "";
+      var icon = el("b", "", f[0] + "  " + f[1]); icon.style.color = f[2];
+      band.appendChild(icon);
+      band.appendChild(el("span", "", p + "% of context"));
+      band.appendChild(el("span", "t-dim", k(tokens) + " / 200k"));
+      var max = Math.max.apply(null, hist.concat([1]));
+      var spark = hist.map(function (v) { return BARS[Math.min(7, Math.round((v / max) * 7))]; }).join("");
+      band.appendChild(el("span", "t-dim", "last turns"));
+      var sp = el("span", "spark", spark || "·"); sp.style.color = f[2];
+      band.appendChild(sp);
+      if (last) band.appendChild(el("span", "t-dim", "▲ +" + k(last) + " last turn"));
+    }
+    function turn() {
+      step = (step + 1) % steps.length;
+      if (step === 0 && tokens > 0) { tokens = 0; hist = []; }
+      var s = steps[step];
+      ask.textContent = s.ask; tool.textContent = s.tool;
+      tokens = Math.min(WINDOW * 0.96, tokens + s.add);
+      hist.push(tokens); if (hist.length > 12) hist.shift();
+      draw(s.add);
+    }
+    $("tw-turn").addEventListener("click", turn);
+    $("tw-reset").addEventListener("click", function () {
+      tokens = 24000; hist.push(tokens); if (hist.length > 12) hist.shift(); step = -1;
+      ask.textContent = "/compact"; tool.textContent = "Compacted the conversation";
+      draw(0);
+    });
+    turn();
+    if (!reduce) setInterval(turn, 4200);
+  })();
+
+  /* ---------- 05 blast-radius ---------- */
+  (function () {
+    var pane = $("br-pane"), result = $("br-result");
+    function decide(go) {
+      pane.style.display = "none";
+      result.textContent = "";
+      var line = el("div", "fade-in");
+      if (go) {
+        line.textContent = "Deleted build/ (9 files, 1.1 MB). The folder is gone.";
+        line.style.color = "var(--t-green)";
+      } else {
+        line.textContent = "You cancelled rm -rf build, so nothing was deleted. The build folder is still there.";
+        line.style.color = "var(--t-yellow)";
+      }
+      result.appendChild(line);
+    }
+    function hold() { pane.style.display = ""; result.textContent = ""; $("br-no").focus({ preventScroll: true }); }
+    $("br-go").addEventListener("click", function () { decide(true); });
+    $("br-no").addEventListener("click", function () { decide(false); });
+    $("br-reset").addEventListener("click", hold);
+    pane.addEventListener("keydown", function (e) {
+      if (e.key === "1") { e.preventDefault(); decide(true); }
+      if (e.key === "2") { e.preventDefault(); decide(false); }
+    });
+  })();
+
+  /* ---------- 06 request-meter ---------- */
+  (function () {
+    var status = $("rm-status"), meter = $("rm-meter");
+    var models = ["opus-5-5", "opus-5-5", "sonnet-5-5"];
+    var tools = { Read: 0, Bash: 0, Edit: 0, Grep: 0 };
+    var t = { n: 0, sec: 0, calls: 0, chars: 0, input: 0, read: 0, write: 0, out: 0 };
+    var k = function (c) { return c < 1000 ? String(c) : c < 1e6 ? (c / 1000).toFixed(c < 10000 ? 1 : 0) + "K" : (c / 1e6).toFixed(1) + "M"; };
+    var dur = function (s) { return s < 60 ? s + "s" : Math.floor(s / 60) + "m" + (s % 60) + "s"; };
+    var rnd = function (a, b) { return Math.round(a + Math.random() * (b - a)); };
+    function request() {
+      var r = { sec: rnd(6, 140), calls: rnd(0, 14), input: rnd(40, 2400), read: rnd(30000, 160000), write: rnd(800, 9000), out: rnd(300, 4800), model: models[t.n % models.length] };
+      r.chars = r.calls === 0 ? 0 : r.calls * rnd(900, 6000);
+      var names = Object.keys(tools);
+      for (var i = 0; i < r.calls; i++) tools[names[rnd(0, names.length - 1)]] += 1;
+      t.n += 1; t.sec += r.sec; t.calls += r.calls; t.chars += r.chars; t.input += r.input; t.read += r.read; t.write += r.write; t.out += r.out;
+      var tl = r.calls === 0 ? "0 tools" : r.calls + " tools / " + k(r.chars) + " chars";
+      status.textContent = "#" + t.n + " · " + dur(r.sec) + " · " + tl + " · in " + k(r.input) + " · cache " + k(r.read) + " read / " + k(r.write) + " write · out " + k(r.out) + " · " + r.model;
+      var byTool = Object.keys(tools).filter(function (n) { return tools[n] > 0; })
+        .sort(function (a, b) { return tools[b] - tools[a]; }).map(function (n) { return n + " " + tools[n]; }).join(", ");
+      var tt = t.calls === 0 ? "0 tools" : t.calls + " tools / " + k(t.chars) + " chars";
+      meter.textContent = "";
+      meter.appendChild(el("div", "", t.n + " requests · " + dur(t.sec) + " · " + tt + " · in " + k(t.input) + " · cache " + k(t.read) + " read / " + k(t.write) + " write · out " + k(t.out)));
+      if (byTool) meter.appendChild(el("div", "", "Tools: " + byTool));
+      meter.appendChild(el("div", "", "Log: ~/.claude/request-meter/2026-10-20-c1910d9f.jsonl"));
+    }
+    $("rm-turn").addEventListener("click", request);
+    request(); request(); request();
+    if (!reduce) setInterval(request, 5000);
+  })();
+})();
+</script>
+</body>
+</html>
