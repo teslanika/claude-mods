@@ -1,0 +1,21 @@
+{
+  "name": "today-chats",
+  "version": "0.5.0",
+  "description": "Pane of your Claude Code chats: Today (grouped by project, status icons with a legend, memory each open chat holds and which ones are safe to close) and Earlier (older chats by day). Click a title to switch to that chat or reopen it. macOS.",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "Svetlana Dergacheva"
+  },
+  "userConfig": {
+    "language": {
+      "type": "string",
+      "title": "Language",
+      "description": "Language of the pane: en (English) or ru (Russian).",
+      "options": [
+        "en",
+        "ru"
+      ],
+      "default": "en"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "sd-mods",
-  "description": "Claude Code mods by Svetlana Dergacheva: next-step buttons, a walking dog, a prompt-cache helper band and a per-request meter.",
+  "description": "Claude Code mods by Svetlana Dergacheva: next-step buttons, a walking dog, a prompt-cache helper band, a per-request meter and a chats pane.",
   "owner": {
     "name": "Svetlana Dergacheva",
     "email": "teslany@gmail.com"
@@ -25,6 +25,11 @@
       "name": "request-meter",
       "source": "./request-meter",
       "description": "Measures each request: duration, tool calls and the characters they returned, plus tokens (subagents included) in the status line and a JSONL log; /meter shows session totals."
+    },
+    {
+      "name": "today-chats",
+      "source": "./today-chats",
+      "description": "A Chats pane listing your Claude Code chats: Today by project and Earlier by day, status icons with a legend, the memory each open chat holds and which ones are safe to close; click a title to switch to that chat or reopen it. English or Russian. macOS."
     }
   ]
 }
